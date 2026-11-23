@@ -1,7 +1,7 @@
 package com.algaworks.algafood.domain.service;
 
+import com.algaworks.algafood.domain.exception.CidadeNaoEncontradoException;
 import com.algaworks.algafood.domain.exception.EntidadeEmUsoException;
-import com.algaworks.algafood.domain.exception.EntidadeNaoEncontradaException;
 import com.algaworks.algafood.domain.model.Cidade;
 import com.algaworks.algafood.domain.model.Estado;
 import com.algaworks.algafood.domain.repository.CidadeRepository;
@@ -12,9 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CadastroCidadeService {
-
-    public static final String MSG_CIDADE_NAO_ENCONTRADA
-            = "Não existe um cadastro de cidade com código %d";
 
     public static final String MSG_CIDADE_EM_USO
             = "Cidade de código %d não pode ser removida, pois está em uso";
@@ -40,9 +37,7 @@ public class CadastroCidadeService {
     public void excluir(Long cidadeId) {
         try {
             if (!cidadeRepository.existsById(cidadeId)) {
-                throw new EntidadeNaoEncontradaException(
-                        String.format(MSG_CIDADE_NAO_ENCONTRADA, cidadeId)
-                );
+                throw new CidadeNaoEncontradoException(cidadeId);
             }
 
             cidadeRepository.deleteById(cidadeId);
@@ -55,7 +50,6 @@ public class CadastroCidadeService {
 
     public Cidade buscarOuFalhar(Long cidadeId) {
         return cidadeRepository.findById(cidadeId)
-                .orElseThrow(() -> new EntidadeNaoEncontradaException(
-                        String.format(MSG_CIDADE_NAO_ENCONTRADA, cidadeId)));
+                .orElseThrow(() -> new CidadeNaoEncontradoException(cidadeId));
     }
 }
